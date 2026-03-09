@@ -5,7 +5,8 @@
   favorites: 'writers_site_favorites_map',
   recent: 'writers_site_recent_map',
   theme: 'writers_site_theme',
-  quizBest: 'writers_site_quiz_best_map'
+  quizBest: 'writers_site_quiz_best_map',
+  cloudUpdatedAt: 'writers_site_cloud_updated_at'
 };
 
 const seededAdmin = {
@@ -16,6 +17,155 @@ const seededAdmin = {
   role: 'admin',
   createdAt: new Date().toISOString()
 };
+
+const CLOUD_SYNC_URL = 'https://jsonblob.com/api/jsonBlob/019cd1b4-9b9d-7c4d-9a95-835114c0ce73';
+const CLOUD_SYNC_KEYS = new Set([
+  STORAGE_KEYS.users,
+  STORAGE_KEYS.customWriters,
+  STORAGE_KEYS.favorites,
+  STORAGE_KEYS.recent,
+  STORAGE_KEYS.quizBest
+]);
+let cloudSyncQueue = Promise.resolve();
+let cloudSyncMuted = false;
+
+function asObject(value) {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+}
+
+function normalizeCloudPayload(payload) {
+  const raw = asObject(payload);
+  return {
+    version: Number(raw.version) || 1,
+    updatedAt: Number(raw.updatedAt) || 0,
+    users: Array.isArray(raw.users) ? raw.users : [],
+    customWriters: Array.isArray(raw.customWriters) ? raw.customWriters : [],
+    favorites: asObject(raw.favorites),
+    recent: asObject(raw.recent),
+    quizBest: asObject(raw.quizBest)
+  };
+}
+
+function mergeUniqueArray(primary, secondary, limit = 50) {
+  const seen = new Set();
+  const merged = [];
+  [...primary, ...secondary].forEach(item => {
+    const value = String(item || '').trim();
+    if (!value || seen.has(value)) return;
+    seen.add(value);
+    merged.push(value);
+  });
+  return merged.slice(0, limit);
+}
+
+function getCloudPayloadFromLocal() {
+  return normalizeCloudPayload({
+    version: 1,
+    updatedAt: Number(localStorage.getItem(STORAGE_KEYS.cloudUpdatedAt) || 0),
+    users: readJSON(STORAGE_KEYS.users, []),
+    customWriters: readJSON(STORAGE_KEYS.customWriters, []),
+    favorites: readJSON(STORAGE_KEYS.favorites, {}),
+    recent: readJSON(STORAGE_KEYS.recent, {}),
+    quizBest: readJSON(STORAGE_KEYS.quizBest, {})
+  });
+}
+
+function mergeCloudPayload(localPayload, remotePayload) {
+  const local = normalizeCloudPayload(localPayload);
+  const remote = normalizeCloudPayload(remotePayload);
+
+  const usersMap = new Map();
+  [...remote.users, ...local.users].forEach(user => {
+    if (!user || typeof user !== 'object') return;
+    const key = String(user.email || user.id || '').trim().toLowerCase();
+    if (!key) return;
+    usersMap.set(key, user);
+  });
+
+  const writersMap = new Map();
+  [...remote.customWriters, ...local.customWriters].forEach(writer => {
+    if (!writer || typeof writer !== 'object' || !writer.id) return;
+    writersMap.set(String(writer.id), writer);
+  });
+
+  const favorites = {};
+  const recent = {};
+  const quizBest = {};
+
+  const favoriteScopes = new Set([...Object.keys(remote.favorites), ...Object.keys(local.favorites)]);
+  favoriteScopes.forEach(scope => {
+    favorites[scope] = mergeUniqueArray(local.favorites[scope] || [], remote.favorites[scope] || [], 50);
+  });
+
+  const recentScopes = new Set([...Object.keys(remote.recent), ...Object.keys(local.recent)]);
+  recentScopes.forEach(scope => {
+    recent[scope] = mergeUniqueArray(local.recent[scope] || [], remote.recent[scope] || [], 12);
+  });
+
+  const quizScopes = new Set([...Object.keys(remote.quizBest), ...Object.keys(local.quizBest)]);
+  quizScopes.forEach(scope => {
+    quizBest[scope] = Math.max(Number(local.quizBest[scope] || 0), Number(remote.quizBest[scope] || 0));
+  });
+
+  return normalizeCloudPayload({
+    version: 1,
+    updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0, Date.now()),
+    users: Array.from(usersMap.values()),
+    customWriters: Array.from(writersMap.values()),
+    favorites,
+    recent,
+    quizBest
+  });
+}
+
+function applyCloudPayloadLocally(payload) {
+  const safe = normalizeCloudPayload(payload);
+  cloudSyncMuted = true;
+  try {
+    localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(safe.users));
+    localStorage.setItem(STORAGE_KEYS.customWriters, JSON.stringify(safe.customWriters));
+    localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(safe.favorites));
+    localStorage.setItem(STORAGE_KEYS.recent, JSON.stringify(safe.recent));
+    localStorage.setItem(STORAGE_KEYS.quizBest, JSON.stringify(safe.quizBest));
+    localStorage.setItem(STORAGE_KEYS.cloudUpdatedAt, String(safe.updatedAt || Date.now()));
+  } finally {
+    cloudSyncMuted = false;
+  }
+}
+
+async function pushCloudPayload(payload) {
+  const response = await fetch(CLOUD_SYNC_URL, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(normalizeCloudPayload(payload))
+  });
+  if (!response.ok) throw new Error('Cloud push failed');
+}
+
+function queueCloudPush() {
+  if (cloudSyncMuted) return;
+  cloudSyncQueue = cloudSyncQueue
+    .then(() => pushCloudPayload(getCloudPayloadFromLocal()))
+    .catch(() => {});
+}
+
+async function syncCloudData() {
+  try {
+    const localPayload = getCloudPayloadFromLocal();
+    const response = await fetch(CLOUD_SYNC_URL, { method: 'GET', cache: 'no-store' });
+    if (!response.ok) {
+      queueCloudPush();
+      return;
+    }
+
+    const remoteJson = await response.json();
+    const merged = mergeCloudPayload(localPayload, remoteJson);
+    applyCloudPayloadLocally(merged);
+    await pushCloudPayload(merged);
+  } catch {
+    // Keep local mode if cloud is unavailable.
+  }
+}
 
 function readJSON(key, fallback) {
   try {
@@ -28,6 +178,10 @@ function readJSON(key, fallback) {
 
 function writeJSON(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
+  if (CLOUD_SYNC_KEYS.has(key)) {
+    localStorage.setItem(STORAGE_KEYS.cloudUpdatedAt, String(Date.now()));
+    queueCloudPush();
+  }
 }
 
 function esc(value) {
@@ -1128,7 +1282,8 @@ function hydrateCatalogFromQuery() {
   if (value) search.value = value;
 }
 
-function init() {
+async function init() {
+  await syncCloudData();
   ensureSeedData();
   applyTheme();
   const active = document.body.dataset.page || '';
@@ -1152,5 +1307,11 @@ function init() {
   refreshFavoritesUI();
 }
 
-document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('DOMContentLoaded', () => {
+  init();
+});
+
+
+
+
 
