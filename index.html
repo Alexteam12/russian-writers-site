@@ -1,0 +1,156 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>История русских писателей</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="home">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <article class="hero-card hero-copy">
+          <div class='update-label'>&#1086;&#1073;&#1085;&#1086;&#1074;&#1083;&#1077;&#1085;&#1080;&#1077; 2.0</div>
+          <div class="badge">Биографии · эпохи · произведения · викторина</div>
+          <h1>История русских писателей</h1>
+          <p>Большой литературный сайт о русских авторах: от классиков XIX века до поэтов и прозаиков XX столетия. Здесь можно изучать биографии, сравнивать эпохи, собирать избранное и быстро переходить к отдельным историям.</p>
+          <div class="hero-search">
+            <input class="input" id="heroSearch" placeholder="Найти писателя, эпоху или произведение">
+            <button class="btn accent" id="heroSearchBtn" type="button">Найти</button>
+          </div>
+          <div class="hero-actions">
+            <a class="btn accent" href="writers.html">Смотреть каталог</a>
+            <a class="btn secondary" href="quiz.html">Пройти викторину</a>
+          </div>
+        </article>
+        <article class="hero-card hero-media">
+          <img src="assets/images/ui/hero-books.svg" alt="Библиотека русской литературы">
+        </article>
+      </div>
+
+      <div class="container stats">
+        <article class="stat-card"><strong data-writers-count>0</strong><span>писателей в каталоге</span></article>
+        <article class="stat-card"><strong data-eras-count>0</strong><span>литературных эпох и направлений</span></article>
+        <article class="stat-card"><strong data-favorites-count>0</strong><span>авторов в твоём избранном</span></article>
+        <article class="stat-card"><strong>10</strong><span>вопросов в литературной викторине</span></article>
+      </div>
+    </section>
+
+    <section class="section compact-section">
+      <div class="container">
+        <article class="interface-shell">
+          <div class="interface-head">
+            <div class="badge interface-badge">&#1053;&#1086;&#1074;&#1099;&#1081; &#1080;&#1085;&#1090;&#1077;&#1088;&#1092;&#1077;&#1081;&#1089;</div>
+            <h2 class="section-title">&#1055;&#1072;&#1085;&#1077;&#1083;&#1100; &#1073;&#1099;&#1089;&#1090;&#1088;&#1086;&#1075;&#1086; &#1076;&#1086;&#1089;&#1090;&#1091;&#1087;&#1072;</h2>
+            <p class="section-subtitle">&#1042;&#1099;&#1073;&#1080;&#1088;&#1072;&#1081; &#1076;&#1077;&#1081;&#1089;&#1090;&#1074;&#1080;&#1077; &#1080; &#1087;&#1077;&#1088;&#1077;&#1093;&#1086;&#1076;&#1080; &#1082; &#1085;&#1091;&#1078;&#1085;&#1086;&#1084;&#1091; &#1088;&#1072;&#1079;&#1076;&#1077;&#1083;&#1091; &#1074; &#1086;&#1076;&#1080;&#1085; &#1082;&#1083;&#1080;&#1082;.</p>
+          </div>
+          <div class="interface-grid">
+            <button class="btn accent interface-action" id="openRandomWriterBtn" type="button">&#1057;&#1083;&#1091;&#1095;&#1072;&#1081;&#1085;&#1099;&#1081; &#1072;&#1074;&#1090;&#1086;&#1088;</button>
+            <button class="btn secondary interface-action" id="scrollToPopularBtn" type="button">&#1050; &#1087;&#1086;&#1087;&#1091;&#1083;&#1103;&#1088;&#1085;&#1099;&#1084; &#1072;&#1074;&#1090;&#1086;&#1088;&#1072;&#1084;</button>
+            <a class="btn info interface-action" href="profile.html">&#1054;&#1090;&#1082;&#1088;&#1099;&#1090;&#1100; &#1087;&#1088;&#1086;&#1092;&#1080;&#1083;&#1100;</a>
+          </div>
+          <div class="interface-notes">
+            <span class="chip">&#1057;&#1072;&#1081;&#1090; &#1086;&#1073;&#1085;&#1086;&#1074;&#1083;&#1077;&#1085; &#1080; &#1091;&#1089;&#1082;&#1086;&#1088;&#1077;&#1085;</span>
+            <span class="chip">&#1053;&#1072;&#1074;&#1080;&#1075;&#1072;&#1094;&#1080;&#1103; &#1089;&#1090;&#1072;&#1083;&#1072; &#1087;&#1088;&#1086;&#1097;&#1077;</span>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container" id="dailyWriter"></div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Что можно делать на сайте</h2>
+            <p class="section-subtitle">Проект стал удобнее для чтения и навигации: добавлены личный профиль, избранное, недавно просмотренные биографии и интерактивная викторина.</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <article class="feature-card">
+            <h3>Изучать биографии</h3>
+            <p>Открывай отдельные страницы писателей, читай историю жизни, смотри ключевые произведения и переходи к похожим авторам.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Собирать свою подборку</h3>
+            <p>Добавляй любимых авторов в избранное и возвращайся к ним через личный профиль в один клик.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Проверять знания</h3>
+            <p>Проходи викторину по произведениям, эпохам и биографическим фактам, а лучший результат сохраняй в профиле.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Эпохи русской литературы</h2>
+            <p class="section-subtitle">Быстрый обзор направлений, по которым можно ориентироваться в каталоге.</p>
+          </div>
+        </div>
+        <div class="grid-4" id="erasOverview"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Популярные авторы</h2>
+            <p class="section-subtitle">Самые узнаваемые имена, с которых удобно начать знакомство с сайтом.</p>
+          </div>
+          <a class="btn info" href="writers.html">Открыть весь каталог</a>
+        </div>
+        <div class="writers-grid" id="featuredWriters"></div>
+      </div>
+    </section>
+
+    <section class="section is-hidden" id="recentSection">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Недавно открытые биографии</h2>
+            <p class="section-subtitle">Продолжай чтение с того места, где остановился.</p>
+          </div>
+        </div>
+        <div class="writers-grid compact-grid" id="recentWriters"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Галерея писателей</h2>
+            <p class="section-subtitle">Визуальная подборка авторов для быстрого обзора каталога.</p>
+          </div>
+        </div>
+        <div class="gallery-grid" id="writersGallery"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="site-footer">
+    <div class="container footer-shell">
+      <div>История русских писателей</div>
+      <div class="quick-links">
+        <a href="writers.html">Каталог</a>
+        <a href="quiz.html">Викторина</a>
+        <a href="about.html">О проекте</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/writers.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация — История русских писателей</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <h2>Регистрация</h2>
+      <p>Создай аккаунт, чтобы собирать любимых писателей, продолжать чтение с последних страниц и проходить викторину со своим рекордом.</p>
+      <form class="form-grid" id="registerForm">
+        <div class="form-row">
+          <input class="input" type="text" name="name" placeholder="Имя" required>
+          <input class="input" type="email" name="email" placeholder="Email" required>
+        </div>
+        <div class="form-row">
+          <input class="input" type="password" name="password" placeholder="Пароль" required>
+          <input class="input" type="password" name="confirm" placeholder="Повтори пароль" required>
+        </div>
+        <button class="btn accent" type="submit">Создать аккаунт</button>
+      </form>
+      <div class="alert" id="registerAlert"></div>
+    </section>
+  </main>
+  <script src="data/writers.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

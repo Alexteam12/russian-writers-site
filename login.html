@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход — История русских писателей</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <h2>Вход в аккаунт</h2>
+      <p>Войди в профиль, чтобы сохранять избранное, возвращаться к просмотренным биографиям и видеть свой лучший результат в викторине.</p>
+      <form class="form-grid" id="loginForm">
+        <input class="input" type="email" name="email" placeholder="Email" required>
+        <input class="input" type="password" name="password" placeholder="Пароль" required>
+        <button class="btn accent" type="submit">Войти</button>
+      </form>
+      <div class="alert" id="loginAlert"></div>
+    </section>
+  </main>
+  <script src="data/writers.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

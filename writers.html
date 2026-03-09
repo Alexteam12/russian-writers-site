@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Писатели — История русских писателей</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="writers">
+  <div id="site-header"></div>
+  <main class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Каталог русских писателей</h1>
+          <p class="section-subtitle">Ищи по имени, эпохе, жанру, связанным местам и произведениям. Можно открыть случайного автора или показать только избранных.</p>
+        </div>
+      </div>
+      <section class="panel">
+        <div class="filters">
+          <input class="input" id="searchInput" placeholder="Поиск по имени, описанию или произведению">
+          <select class="select" id="eraFilter"></select>
+          <select class="select" id="genreFilter"></select>
+          <select class="select" id="sortFilter">
+            <option value="">Без сортировки</option>
+            <option value="name">По имени</option>
+            <option value="years-asc">Сначала ранние</option>
+            <option value="years-desc">Сначала поздние</option>
+          </select>
+          <button class="btn secondary" type="button" id="randomWriterBtn">Случайный</button>
+        </div>
+        <div class="catalog-toolbar">
+          <div class="catalog-meta">
+            <label class="checkline"><input type="checkbox" id="favoritesOnly"> Только избранное</label>
+            <span id="catalogCount">Найдено: 0</span>
+          </div>
+          <button class="btn secondary" type="button" id="resetFiltersBtn">Сбросить фильтры</button>
+        </div>
+        <div class="writers-grid" id="writersList"></div>
+      </section>
+    </div>
+  </main>
+  <div class="site-footer">
+    <div class="container footer-shell">
+      <div>Каталог литературы</div>
+      <div data-writers-count>0</div>
+    </div>
+  </div>
+  <script src="data/writers.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

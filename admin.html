@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ — История русских писателей</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="admin">
+  <div id="site-header"></div>
+  <main class="section" id="adminPage">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Админ-панель</h1>
+          <p class="section-subtitle">Добавляй новых авторов в каталог, загружай их портреты и управляй пользовательскими записями.</p>
+        </div>
+        <div class="catalog-meta">
+          <span class="chip">Всего: <strong id="totalCount">0</strong></span>
+          <span class="chip">Добавлено: <strong id="customCount">0</strong></span>
+        </div>
+      </div>
+      <div class="admin-grid">
+        <section class="admin-card">
+          <h3>Добавить писателя</h3>
+          <form class="form-grid" id="writerAdminForm">
+            <div class="form-row">
+              <input class="input" name="name" placeholder="Имя писателя">
+              <input class="input" name="years" placeholder="Годы жизни, например 1900–1970">
+            </div>
+            <div class="form-row">
+              <input class="input" name="genre" placeholder="Жанр">
+              <input class="input" name="era" placeholder="Эпоха">
+            </div>
+            <input class="input" name="city" placeholder="Связанные города / места">
+            <input class="input" name="summary" placeholder="Краткое описание">
+            <textarea class="textarea" name="story" rows="7" placeholder="История писателя"></textarea>
+            <input class="input" name="works" placeholder="Произведения через запятую">
+            <div class="form-grid">
+              <input class="input" id="writerImage" type="file" name="image" accept="image/*">
+              <div class="upload-preview" id="uploadPreview"></div>
+            </div>
+            <button class="btn accent" type="submit">Добавить в каталог</button>
+          </form>
+          <div class="alert" id="adminAlert"></div>
+        </section>
+        <section class="admin-card">
+          <div class="section-header small">
+            <div>
+              <h3>Текущий список</h3>
+              <p>Быстрый обзор каталога с поиском и удалением пользовательских записей.</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <input class="input" id="adminSearch" placeholder="Поиск по имени, эпохе или жанру">
+            <button class="btn secondary" id="clearCustomBtn" type="button">Очистить добавленные записи</button>
+          </div>
+          <div class="admin-list" id="adminWriterList"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="data/writers.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
