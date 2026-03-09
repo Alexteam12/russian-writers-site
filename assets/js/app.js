@@ -599,10 +599,147 @@ function setupAdminPage() {
   const list = document.getElementById('adminWriterList');
   if (!form || !list) return;
 
-  const render = () => {
+  const editIdInput = document.getElementById('writerEditId');
+  const submitBtn = document.getElementById('writerSubmitBtn');
+  const cancelEditBtn = document.getElementById('writerCancelEditBtn');
+  const preview = document.getElementById('uploadPreview');
+  const imageInput = document.getElementById('writerImage');
+  const adminAlert = document.getElementById('adminAlert');
+  const adminDataAlert = document.getElementById('adminDataAlert');
+
+  const usersList = document.getElementById('adminUsersList');
+  const usersCount = document.getElementById('usersCount');
+  const adminsCount = document.getElementById('adminsCount');
+  const favoritesTotalCount = document.getElementById('favoritesTotalCount');
+  const recentTotalCount = document.getElementById('recentTotalCount');
+  const quizRecordsCount = document.getElementById('quizRecordsCount');
+
+  const countMapEntries = (map) => Object.values(map || {}).reduce((sum, value) => sum + (Array.isArray(value) ? value.length : 0), 0);
+
+  const resetWriterForm = () => {
+    form.reset();
+    if (editIdInput) editIdInput.value = '';
+    if (submitBtn) submitBtn.textContent = 'Добавить в каталог';
+    if (cancelEditBtn) cancelEditBtn.classList.add('is-hidden');
+    if (preview) preview.innerHTML = '';
+  };
+
+  const fillWriterForm = (writer) => {
+    if (!writer) return;
+    form.elements.name.value = writer.name || '';
+    form.elements.years.value = writer.years || '';
+    form.elements.genre.value = writer.genre || '';
+    form.elements.era.value = writer.era || '';
+    form.elements.city.value = writer.city || '';
+    form.elements.summary.value = writer.summary || '';
+    form.elements.story.value = writer.story || '';
+    form.elements.works.value = Array.isArray(writer.works) ? writer.works.join(', ') : '';
+    if (editIdInput) editIdInput.value = writer.id;
+    if (submitBtn) submitBtn.textContent = 'Сохранить изменения';
+    if (cancelEditBtn) cancelEditBtn.classList.remove('is-hidden');
+    if (preview) {
+      preview.innerHTML = writer.imageData
+        ? `<img src="${esc(writer.imageData)}" alt="Превью портрета">`
+        : '';
+    }
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const refreshAdminStats = () => {
+    const users = getUsers();
+    if (usersCount) usersCount.textContent = users.length;
+    if (adminsCount) adminsCount.textContent = users.filter(user => user.role === 'admin').length;
+
+    const favoritesMap = readJSON(STORAGE_KEYS.favorites, {});
+    const recentMap = readJSON(STORAGE_KEYS.recent, {});
+    const quizMap = readJSON(STORAGE_KEYS.quizBest, {});
+
+    if (favoritesTotalCount) favoritesTotalCount.textContent = countMapEntries(favoritesMap);
+    if (recentTotalCount) recentTotalCount.textContent = countMapEntries(recentMap);
+    if (quizRecordsCount) quizRecordsCount.textContent = Object.keys(quizMap || {}).length;
+  };
+
+  const renderUsers = () => {
+    if (!usersList) return;
+    const users = [...getUsers()].sort((a, b) => {
+      if (a.role === b.role) return String(a.name || '').localeCompare(String(b.name || ''), 'ru');
+      return a.role === 'admin' ? -1 : 1;
+    });
+
+    usersList.innerHTML = users.map(user => `
+      <div class="admin-item">
+        <div class="admin-item-main">
+          <strong>${esc(user.name || 'Без имени')}</strong>
+          <span>${esc(user.email)} · ${user.role === 'admin' ? 'Администратор' : 'Пользователь'}</span>
+        </div>
+        <div class="admin-item-actions">
+          ${user.id === seededAdmin.id
+            ? '<span class="chip">Системный админ</span>'
+            : `
+              <button class="btn secondary tiny" type="button" data-user-role="${esc(user.id)}">${user.role === 'admin' ? 'Сделать пользователем' : 'Сделать админом'}</button>
+              <button class="btn secondary tiny" type="button" data-user-reset="${esc(user.id)}">Сбросить пароль</button>
+              <button class="btn danger tiny" type="button" data-user-remove="${esc(user.id)}">Удалить</button>`}
+        </div>
+      </div>`).join('');
+
+    usersList.querySelectorAll('[data-user-role]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.userRole;
+        const session = getSession();
+        const usersData = getUsers();
+        const target = usersData.find(user => user.id === id);
+        if (!target) return;
+
+        if (session?.id === id && target.role === 'admin') {
+          showAlert(adminDataAlert, 'Нельзя снять права администратора с текущего аккаунта.', 'error');
+          return;
+        }
+
+        target.role = target.role === 'admin' ? 'user' : 'admin';
+        writeJSON(STORAGE_KEYS.users, usersData);
+        showAlert(adminDataAlert, 'Роль пользователя обновлена.', 'success');
+        renderUsers();
+        refreshAdminStats();
+      });
+    });
+
+    usersList.querySelectorAll('[data-user-reset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.userReset;
+        const usersData = getUsers();
+        const target = usersData.find(user => user.id === id);
+        if (!target) return;
+
+        const nextPassword = `${target.role === 'admin' ? 'admin' : 'user'}12345`;
+        target.password = nextPassword;
+        writeJSON(STORAGE_KEYS.users, usersData);
+        showAlert(adminDataAlert, `Пароль обновлён для ${target.email}: ${nextPassword}`, 'success');
+      });
+    });
+
+    usersList.querySelectorAll('[data-user-remove]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.userRemove;
+        const session = getSession();
+        if (session?.id === id) {
+          showAlert(adminDataAlert, 'Нельзя удалить текущий аккаунт администратора.', 'error');
+          return;
+        }
+
+        const usersData = getUsers().filter(user => user.id !== id);
+        writeJSON(STORAGE_KEYS.users, usersData);
+        showAlert(adminDataAlert, 'Пользователь удалён.', 'success');
+        renderUsers();
+        refreshAdminStats();
+      });
+    });
+  };
+
+  const renderWriters = () => {
     const searchValue = String(document.getElementById('adminSearch')?.value || '').trim().toLowerCase();
     const items = getAllWriters().filter(item => !searchValue || [item.name, item.era, item.genre].join(' ').toLowerCase().includes(searchValue));
     const baseIds = new Set((window.WRITERS_DATA || []).map(item => item.id));
+
     list.innerHTML = items.map(item => `
       <div class="admin-item">
         <div class="inline admin-item-main">
@@ -614,15 +751,28 @@ function setupAdminPage() {
         </div>
         ${baseIds.has(item.id)
           ? '<span class="chip">Встроенный</span>'
-          : `<button class="btn danger" type="button" data-remove="${esc(item.id)}">Удалить</button>`}
+          : `<div class="admin-item-actions">
+              <button class="btn secondary tiny" type="button" data-edit="${esc(item.id)}">Редактировать</button>
+              <button class="btn danger tiny" type="button" data-remove="${esc(item.id)}">Удалить</button>
+            </div>`}
       </div>`).join('');
 
     list.querySelectorAll('[data-remove]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.remove;
         setCustomWriters(getCustomWriters().filter(item => item.id !== id));
-        render();
+        if (editIdInput?.value === id) resetWriterForm();
+        renderWriters();
+        refreshAdminStats();
         updateStats();
+      });
+    });
+
+    list.querySelectorAll('[data-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.edit;
+        const writer = getCustomWriters().find(item => item.id === id);
+        fillWriterForm(writer);
       });
     });
 
@@ -633,16 +783,88 @@ function setupAdminPage() {
     if (totalStat) totalStat.textContent = getAllWriters().length;
   };
 
-  document.getElementById('adminSearch')?.addEventListener('input', render);
+  const renderAll = () => {
+    renderWriters();
+    renderUsers();
+    refreshAdminStats();
+    updateStats();
+  };
+
+  document.getElementById('adminSearch')?.addEventListener('input', renderWriters);
   document.getElementById('clearCustomBtn')?.addEventListener('click', () => {
     setCustomWriters([]);
-    render();
-    updateStats();
+    resetWriterForm();
+    renderAll();
+    showAlert(adminAlert, 'Пользовательские записи удалены.', 'success');
+  });
+
+  cancelEditBtn?.addEventListener('click', resetWriterForm);
+
+  document.getElementById('exportAdminDataBtn')?.addEventListener('click', () => {
+    const payload = {
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      users: getUsers(),
+      customWriters: getCustomWriters(),
+      favorites: readJSON(STORAGE_KEYS.favorites, {}),
+      recent: readJSON(STORAGE_KEYS.recent, {}),
+      quizBest: readJSON(STORAGE_KEYS.quizBest, {})
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `writers-admin-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+    showAlert(adminDataAlert, 'Резервная копия выгружена.', 'success');
+  });
+
+  const importInput = document.getElementById('importAdminDataInput');
+  document.getElementById('importAdminDataBtn')?.addEventListener('click', () => importInput?.click());
+
+  importInput?.addEventListener('change', async () => {
+    const file = importInput.files?.[0];
+    if (!file) return;
+    try {
+      const raw = await file.text();
+      const data = JSON.parse(raw);
+      if (!Array.isArray(data.users) || !Array.isArray(data.customWriters)) {
+        throw new Error('Некорректный формат файла');
+      }
+
+      writeJSON(STORAGE_KEYS.users, data.users);
+      writeJSON(STORAGE_KEYS.customWriters, data.customWriters);
+      writeJSON(STORAGE_KEYS.favorites, data.favorites && typeof data.favorites === 'object' ? data.favorites : {});
+      writeJSON(STORAGE_KEYS.recent, data.recent && typeof data.recent === 'object' ? data.recent : {});
+      writeJSON(STORAGE_KEYS.quizBest, data.quizBest && typeof data.quizBest === 'object' ? data.quizBest : {});
+      ensureSeedData();
+
+      renderAll();
+      showAlert(adminDataAlert, 'Данные успешно импортированы.', 'success');
+    } catch {
+      showAlert(adminDataAlert, 'Не удалось импортировать файл: проверь JSON.', 'error');
+    } finally {
+      importInput.value = '';
+    }
+  });
+
+  document.getElementById('clearActivityDataBtn')?.addEventListener('click', () => {
+    writeJSON(STORAGE_KEYS.favorites, {});
+    writeJSON(STORAGE_KEYS.recent, {});
+    writeJSON(STORAGE_KEYS.quizBest, {});
+    renderAll();
+    showAlert(adminDataAlert, 'История активности и результаты викторины очищены.', 'success');
+  });
+
+  document.getElementById('restoreAdminSeedBtn')?.addEventListener('click', () => {
+    ensureSeedData();
+    renderAll();
+    showAlert(adminDataAlert, 'Системный админ восстановлен.', 'success');
   });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const alert = document.getElementById('adminAlert');
     const fd = new FormData(form);
     const name = String(fd.get('name') || '').trim();
     const years = String(fd.get('years') || '').trim();
@@ -654,28 +876,38 @@ function setupAdminPage() {
     const works = String(fd.get('works') || '').split(',').map(item => item.trim()).filter(Boolean);
     const imageFile = fd.get('image');
 
-    if (!name || !summary || !story) return showAlert(alert, 'Нужно заполнить имя, краткое описание и историю.', 'error');
+    if (!name || !summary || !story) {
+      showAlert(adminAlert, 'Нужно заполнить имя, краткое описание и историю.', 'error');
+      return;
+    }
 
-    let imageData = '';
+    const custom = getCustomWriters();
+    const editId = String(editIdInput?.value || '');
+    const existing = custom.find(item => item.id === editId);
+    const id = editId || `${slugify(name)}-${Date.now().toString().slice(-5)}`;
+
+    let imageData = existing?.imageData || '';
     if (imageFile instanceof File && imageFile.size) {
       imageData = await fileToDataUrl(imageFile);
     }
 
-    const custom = getCustomWriters();
-    const id = `${slugify(name)}-${Date.now().toString().slice(-5)}`;
-    custom.unshift({ id, name, years, genre, era, city, summary, story, works, imageData });
+    const payload = { id, name, years, genre, era, city, summary, story, works, imageData };
+
+    if (editId) {
+      const index = custom.findIndex(item => item.id === editId);
+      if (index >= 0) custom[index] = payload;
+      showAlert(adminAlert, 'Изменения сохранены.', 'success');
+    } else {
+      custom.unshift(payload);
+      showAlert(adminAlert, 'Писатель добавлен в каталог.', 'success');
+    }
+
     setCustomWriters(custom);
-    form.reset();
-    const preview = document.getElementById('uploadPreview');
-    if (preview) preview.innerHTML = '';
-    showAlert(alert, 'Писатель добавлен в каталог.', 'success');
-    render();
-    updateStats();
+    resetWriterForm();
+    renderAll();
   });
 
-  const imageInput = document.getElementById('writerImage');
   imageInput?.addEventListener('change', async () => {
-    const preview = document.getElementById('uploadPreview');
     const file = imageInput.files?.[0];
     if (!preview) return;
     if (!file) {
@@ -686,7 +918,8 @@ function setupAdminPage() {
     preview.innerHTML = `<img src="${esc(dataUrl)}" alt="Превью портрета">`;
   });
 
-  render();
+  resetWriterForm();
+  renderAll();
 }
 
 function renderProfilePage() {
@@ -920,3 +1153,4 @@ function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
+

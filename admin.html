@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
@@ -13,17 +13,20 @@
       <div class="section-header">
         <div>
           <h1 class="section-title">Админ-панель</h1>
-          <p class="section-subtitle">Добавляй новых авторов в каталог, загружай их портреты и управляй пользовательскими записями.</p>
+          <p class="section-subtitle">Управляй каталогом писателей, пользователями и данными сайта из одного места.</p>
         </div>
         <div class="catalog-meta">
           <span class="chip">Всего: <strong id="totalCount">0</strong></span>
           <span class="chip">Добавлено: <strong id="customCount">0</strong></span>
+          <span class="chip">Пользователей: <strong id="usersCount">0</strong></span>
         </div>
       </div>
+
       <div class="admin-grid">
         <section class="admin-card">
-          <h3>Добавить писателя</h3>
+          <h3>Добавить или отредактировать писателя</h3>
           <form class="form-grid" id="writerAdminForm">
+            <input type="hidden" id="writerEditId" name="editId">
             <div class="form-row">
               <input class="input" name="name" placeholder="Имя писателя">
               <input class="input" name="years" placeholder="Годы жизни, например 1900–1970">
@@ -40,15 +43,19 @@
               <input class="input" id="writerImage" type="file" name="image" accept="image/*">
               <div class="upload-preview" id="uploadPreview"></div>
             </div>
-            <button class="btn accent" type="submit">Добавить в каталог</button>
+            <div class="inline">
+              <button class="btn accent" id="writerSubmitBtn" type="submit">Добавить в каталог</button>
+              <button class="btn secondary is-hidden" id="writerCancelEditBtn" type="button">Отменить редактирование</button>
+            </div>
           </form>
           <div class="alert" id="adminAlert"></div>
         </section>
+
         <section class="admin-card">
           <div class="section-header small">
             <div>
-              <h3>Текущий список</h3>
-              <p>Быстрый обзор каталога с поиском и удалением пользовательских записей.</p>
+              <h3>Каталог</h3>
+              <p>Поиск по авторам и быстрые действия: редактирование и удаление пользовательских записей.</p>
             </div>
           </div>
           <div class="form-grid">
@@ -58,6 +65,41 @@
           <div class="admin-list" id="adminWriterList"></div>
         </section>
       </div>
+
+      <section class="admin-card admin-card-spaced">
+        <div class="section-header small">
+          <div>
+            <h3>Инструменты админа</h3>
+            <p>Резервное копирование, импорт, очистка пользовательской активности и восстановление админа.</p>
+          </div>
+        </div>
+
+        <div class="admin-subgrid">
+          <article class="stat-card"><strong id="adminsCount">0</strong><span>администраторов</span></article>
+          <article class="stat-card"><strong id="favoritesTotalCount">0</strong><span>в избранном у всех</span></article>
+          <article class="stat-card"><strong id="recentTotalCount">0</strong><span>недавних просмотров</span></article>
+          <article class="stat-card"><strong id="quizRecordsCount">0</strong><span>лучших результатов теста</span></article>
+        </div>
+
+        <div class="admin-tools">
+          <button class="btn secondary" id="exportAdminDataBtn" type="button">Экспорт данных</button>
+          <button class="btn secondary" id="importAdminDataBtn" type="button">Импорт данных</button>
+          <button class="btn danger" id="clearActivityDataBtn" type="button">Очистить активность</button>
+          <button class="btn info" id="restoreAdminSeedBtn" type="button">Восстановить админа</button>
+          <input class="is-hidden" id="importAdminDataInput" type="file" accept="application/json">
+        </div>
+        <div class="alert" id="adminDataAlert"></div>
+      </section>
+
+      <section class="admin-card admin-card-spaced">
+        <div class="section-header small">
+          <div>
+            <h3>Пользователи</h3>
+            <p>Управляй ролями, сбрасывай пароли и удаляй лишние аккаунты.</p>
+          </div>
+        </div>
+        <div class="admin-list" id="adminUsersList"></div>
+      </section>
     </div>
   </main>
   <script src="data/writers.js"></script>
